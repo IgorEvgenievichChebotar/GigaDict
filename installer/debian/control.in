@@ -1,0 +1,14 @@
+Package: gigadict
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Igor Chebotar <giborg@inbox.ru>
+Installed-Size: @SIZE@
+Depends: libportaudio2, libgomp1, libx11-6, libxext6, libxft2, libfontconfig1, wl-clipboard, xclip, libnotify-bin
+Recommends: ydotool
+Section: sound
+Priority: optional
+Homepage: https://github.com/IgorEvgenievichChebotar/GigaDict
+Description: Local voice input with GigaAM-v4 (INT8 ONNX)
+ GigaDict is a dictation app that inserts recognized Russian speech into
+ any application. The model is bundled and runs fully offline on CPU.
+

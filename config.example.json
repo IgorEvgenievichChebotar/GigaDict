@@ -1,0 +1,10 @@
+{
+  "hotkey": "ctrl_r",
+  "mode": "hold",
+  "insert_mode": "paste",
+  "restore_clipboard": false,
+  "device_index": null,
+  "max_seconds": 120,
+  "beep": false,
+  "autostart": true
+}

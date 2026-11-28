@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=GigaDict
+GenericName=Voice input
+Comment=Голосовой ввод GigaAM (офлайн, CPU)
+Exec=/opt/gigadict/GigaDict
+Icon=gigadict
+Terminal=false
+Categories=Utility;AudioVideo;
+Keywords=voice;speech;dictation;asr;gigaam;
+StartupNotify=false

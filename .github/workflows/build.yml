@@ -1,0 +1,126 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+          - os: ubuntu-22.04
+            name: linux-x64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Smoke import
+        shell: bash
+        run: python -c "import gigaam_dictate.app, gigaam_dictate.insert, gigaam_dictate.sysutil; print('imports ok')"
+
+      - name: Download model
+        shell: bash
+        run: |
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('guest363/gigaam-v4-e2e-rnnt-int8-onnx', allow_patterns=['rnnt_encoder.onnx','rnnt_advance.onnx','rnnt_e2e_tokenizer.model','LICENSE'], local_dir='model')"
+
+      - name: Build with PyInstaller
+        shell: bash
+        run: pyinstaller --noconfirm --clean gigadict.spec
+
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/GigaDict -DestinationPath GigaDict-${{ matrix.name }}.zip
+
+      - name: Archive (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: tar -C dist -czf GigaDict-${{ matrix.name }}.tar.gz GigaDict
+
+      - name: Build .deb and APT repo
+        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          sudo apt-get install -y dpkg-dev apt-utils
+          bash installer/build_deb.sh "${GITHUB_REF_NAME#v}"
+
+      - name: Build installer (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$ver" "installer\gigadict.iss"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GigaDict-${{ matrix.name }}
+          path: GigaDict-${{ matrix.name }}.*
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: GigaDict-windows-x64-setup
+          path: dist_installer/*.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux' && startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: GigaDict-linux-deb
+          path: dist/apt/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.zip
+            artifacts/*.tar.gz
+            artifacts/*.exe
+            artifacts/*.deb
+            artifacts/Packages
+            artifacts/Packages.gz
+            artifacts/Release
+            artifacts/*/*.deb
+            artifacts/*/Packages
+            artifacts/*/Packages.gz
+            artifacts/*/Release
+          generate_release_notes: true

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gigadict"
+version = "0.0.1"
+description = "Локальный голосовой ввод на GigaAM-v4 для Windows и Linux"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "onnxruntime",
+    "sentencepiece",
+    "numpy",
+    "huggingface_hub",
+    "sounddevice",
+    "soundfile",
+    "soxr",
+    "pyperclip",
+    "pynput",
+    "pystray",
+    "pillow",
+    "platformdirs",
+    "python-xlib; sys_platform == 'linux'",
+    "dbus-next; sys_platform == 'linux'",
+]
+
+[project.scripts]
+gigadict = "gigaam_dictate.app:main"
+
+[tool.setuptools.packages.find]
+include = ["gigaam_dictate*"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

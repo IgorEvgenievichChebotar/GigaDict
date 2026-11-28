@@ -1,0 +1,16 @@
+onnxruntime
+sentencepiece
+numpy
+huggingface_hub
+sounddevice
+soundfile
+soxr
+pyperclip
+pynput
+pystray
+pillow
+platformdirs
+python-xlib; sys_platform == "linux"
+dbus-next; sys_platform == "linux"
+
+
